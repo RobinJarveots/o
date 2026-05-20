@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Technology & the Environment</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest: #1a3a2a;
+    --moss: #2d5a3d;
+    --leaf: #4a8c5c;
+    --sage: #7ab893;
+    --mint: #b8dfc7;
+    --cream: #f4f0e6;
+    --bark: #5c3d1e;
+    --earth: #8b6343;
+    --sun: #d4a537;
+    --alert: #c0392b;
+    --text: #1a2e1e;
+    --light-text: #4a6351;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* Noise texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    min-height: 100vh;
+    background: var(--forest);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 4rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-rings {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(122, 184, 147, 0.12);
+    animation: pulse 6s ease-in-out infinite;
+  }
+  .ring:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+  .ring:nth-child(2) { width: 500px; height: 500px; animation-delay: 1s; }
+  .ring:nth-child(3) { width: 700px; height: 700px; animation-delay: 2s; }
+  .ring:nth-child(4) { width: 900px; height: 900px; animation-delay: 3s; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.3; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.02); }
+  }
+
+  .hero-leaf {
+    font-size: 4rem;
+    margin-bottom: 1.5rem;
+    animation: sway 4s ease-in-out infinite;
+    display: block;
+  }
+
+  @keyframes sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 7vw, 5.5rem);
+    font-weight: 900;
+    color: var(--mint);
+    line-height: 1.05;
+    max-width: 800px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero h1 span {
+    color: var(--sun);
+  }
+
+  .hero-sub {
+    margin-top: 1.5rem;
+    color: var(--sage);
+    font-size: 1.1rem;
+    max-width: 560px;
+    line-height: 1.7;
+    font-weight: 300;
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 3rem;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav-pill {
+    background: rgba(122,184,147,0.12);
+    border: 1px solid rgba(122,184,147,0.3);
+    color: var(--mint);
+    padding: 0.55rem 1.25rem;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: all 0.3s ease;
+  }
+  .nav-pill:hover {
+    background: var(--leaf);
+    border-color: var(--leaf);
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  /* ===== SECTIONS ===== */
+  section {
+    padding: 5rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-stripe {
+    background: var(--forest);
+    max-width: 100%;
+    padding: 5rem 2rem;
+  }
+  .section-stripe > .inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--leaf);
+    margin-bottom: 0.5rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    color: var(--forest);
+    line-height: 1.15;
+    margin-bottom: 2.5rem;
+  }
+
+  .section-stripe .section-title {
+    color: var(--mint);
+  }
+
+  /* ===== CARDS ===== */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.75rem;
+    border: 1px solid rgba(74,140,92,0.15);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(26,58,42,0.12);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--leaf), var(--sage));
+  }
+  .card.danger::before { background: linear-gradient(90deg, var(--alert), #e74c3c); }
+  .card.gold::before { background: linear-gradient(90deg, var(--sun), #e8c168); }
+
+  .card-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+  .card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: var(--forest);
+    margin-bottom: 0.75rem;
+  }
+  .card p, .card li {
+    font-size: 0.9rem;
+    color: var(--light-text);
+    line-height: 1.7;
+  }
+  .card ul { list-style: none; padding: 0; }
+  .card ul li {
+    padding: 0.3rem 0;
+    padding-left: 1.2rem;
+    position: relative;
+  }
+  .card ul li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--leaf);
+    font-size: 0.75rem;
+    top: 0.4rem;
+  }
+
+  /* ===== STAT BARS ===== */
+  .stat-block {
+    background: var(--moss);
+    border-radius: 16px;
+    padding: 2rem;
+    color: white;
+    margin-bottom: 1.5rem;
+  }
+  .stat-block h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 1.25rem;
+    color: var(--mint);
+  }
+  .bar-row {
+    margin-bottom: 1rem;
+  }
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    margin-bottom: 0.4rem;
+    color: var(--sage);
+  }
+  .bar-track {
+    background: rgba(255,255,255,0.1);
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--leaf), var(--sage));
+    width: 0;
+    transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ===== CHECKLIST ===== */
+  .checklist {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.75rem;
+  }
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background: white;
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgba(74,140,92,0.15);
+    font-size: 0.9rem;
+    color: var(--light-text);
+    line-height: 1.5;
+  }
+  .checklist li .icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  /* ===== TABLE ===== */
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(26,58,42,0.1);
+  }
+  .styled-table thead {
+    background: var(--moss);
+    color: var(--mint);
+  }
+  .styled-table th {
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .styled-table td {
+    padding: 0.9rem 1.25rem;
+    font-size: 0.88rem;
+    color: var(--light-text);
+    line-height: 1.6;
+    border-bottom: 1px solid rgba(74,140,92,0.1);
+    vertical-align: top;
+  }
+  .styled-table tr:nth-child(even) td { background: rgba(74,140,92,0.04); }
+  .styled-table tr:last-child td { border-bottom: none; }
+  .styled-table td:first-child {
+    font-weight: 500;
+    color: var(--forest);
+  }
+
+  /* ===== CALLOUT ===== */
+  .callout {
+    background: linear-gradient(135deg, var(--forest), var(--moss));
+    border-radius: 20px;
+    padding: 2.5rem;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    margin: 3rem 0;
+  }
+  .callout::after {
+    content: '🌿';
+    position: absolute;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 5rem;
+    opacity: 0.15;
+  }
+  .callout-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--sage);
+    margin-bottom: 0.5rem;
+  }
+  .callout h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--mint);
+    margin-bottom: 0.75rem;
+  }
+  .callout p {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.7;
+    max-width: 600px;
+  }
+
+  /* ===== BADGE ===== */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: rgba(74,140,92,0.12);
+    color: var(--moss);
+    border: 1px solid rgba(74,140,92,0.25);
+    border-radius: 999px;
+    padding: 0.3rem 0.85rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+  }
+  .badge.red {
+    background: rgba(192,57,43,0.1);
+    color: var(--alert);
+    border-color: rgba(192,57,43,0.25);
+  }
+
+  /* ===== TWO-COL ===== */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* ===== DIVIDER ===== */
+  .leaf-divider {
+    text-align: center;
+    padding: 2rem 0;
+    color: var(--sage);
+    letter-spacing: 1rem;
+    font-size: 1.2rem;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--forest);
+    color: var(--sage);
+    text-align: center;
+    padding: 3rem 2rem;
+    font-size: 0.85rem;
+    line-height: 1.8;
+  }
+  footer strong { color: var(--mint); }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .hero > * { animation: fadeUp 0.8s ease forwards; }
+  .hero .hero-leaf { animation-delay: 0.1s; opacity: 0; }
+  .hero h1 { animation-delay: 0.3s; opacity: 0; }
+  .hero-sub { animation-delay: 0.5s; opacity: 0; }
+  .nav-pills { animation-delay: 0.7s; opacity: 0; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .styled-table { display: block; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-rings">
+    <div class="ring"></div><div class="ring"></div>
+    <div class="ring"></div><div class="ring"></div>
+  </div>
+  <span class="hero-leaf">🌿</span>
+  <h1>Digital Technology &amp; the <span>Environment</span></h1>
+  <p class="hero-sub">The manufacture, use, and disposal of digital devices has a significant impact on the environment — and on how we live, own data, and interact with the law.</p>
+  <nav class="nav-pills">
+    <a href="#manufacture" class="nav-pill">⚙️ Manufacture</a>
+    <a href="#disposal" class="nav-pill">♻️ Disposal</a>
+    <a href="#energy" class="nav-pill">⚡ Energy</a>
+    <a href="#env2" class="nav-pill">🌱 Responsible Use</a>
+    <a href="#data" class="nav-pill">🔒 Personal Data</a>
+    <a href="#legislation" class="nav-pill">⚖️ Legislation</a>
+  </nav>
+</div>
+
+<!-- ===== ENVIRONMENTAL ISSUES 1 ===== -->
+
+<section id="manufacture">
+  <div class="section-label">Environmental Issues 1</div>
+  <div class="section-title">Manufacture &amp; Its Costs</div>
+  <div class="card-grid">
+    <div class="card danger">
+      <span class="card-icon">⛏️</span>
+      <h3>Raw Materials</h3>
+      <ul>
+        <li>Large quantities of raw materials used — many, like copper and palladium, are non-renewable</li>
+        <li>Some materials such as arsenic are highly toxic</li>
+        <li>Mining scars the landscape with waste and damages wildlife habitats</li>
+      </ul>
+    </div>
+    <div class="card danger">
+      <span class="card-icon">🏭</span>
+      <h3>Fossil Fuels &amp; Pollution</h3>
+      <ul>
+        <li>Much energy in manufacturing comes from non-renewable fossil fuels</li>
+        <li>Burning fossil fuels contributes to global warming</li>
+        <li>Polluted waste water is a by-product of the manufacturing process</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="card-icon">💡</span>
+      <h3>Smarter Technologies</h3>
+      <p>Some innovations help counteract damage — light sensors that switch off unused lights, and route planners that reduce fuel consumption, are examples of how digital tech protects the environment.</p>
+    </div>
+  </div>
+</section>
+
+<div class="leaf-divider">🍃 🍃 🍃</div>
+
+<section id="disposal">
+  <div class="section-label">E-Waste</div>
+  <div class="section-title">Disposal &amp; the E-Waste Crisis</div>
+  <div class="callout">
+    <div class="callout-label">Key Fact</div>
+    <h3>Illegal Tipping of E-Waste</h3>
+    <p>Illegal tipping of e-waste causes significant harm to the environment and puts lives at risk. Only around 20% of e-waste is currently recycled. The WEEE Regulations set targets for the collection, recycling and recovery of computing technology and other electronic items.</p>
+  </div>
+  <div class="card-grid">
+    <div class="card danger">
+      <span class="card-icon">🗑️</span>
+      <h3>The Scale of the Problem</h3>
+      <ul>
+        <li>~50 million tonnes of e-waste produced each year</li>
+        <li>Only ~20% of e-waste is recycled</li>
+        <li>Toxic substances (lead, mercury, cobalt) leach into land and water</li>
+        <li>Severe health issues from living near or salvaging from e-waste dumps</li>
+        <li>Millions of tonnes dumped in developing countries annually</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="card-icon">♻️</span>
+      <h3>Responsible Recycling</h3>
+      <ul>
+        <li>Reduces potential for chemical leakage/fires in landfills</li>
+        <li>Enables recovery of valuable metals</li>
+        <li>Reduces the need for mining</li>
+        <li>Enables recycling of plastic cases that would otherwise decompose into toxic particles</li>
+        <li>Reduces harmful toxins released into the air</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ENERGY SECTION ===== -->
+
+<div class="section-stripe">
+  <div class="inner">
+    <section id="energy" style="opacity:1;transform:none;padding:0;">
+      <div class="section-label" style="color:var(--sage);">Energy Consumption</div>
+      <div class="section-title">How Digital Devices Use Energy</div>
+      <div class="two-col">
+        <div>
+          <p style="color:rgba(255,255,255,0.7);line-height:1.8;margin-bottom:2rem;font-size:0.95rem;">Vast amounts of energy are consumed across the full lifecycle of digital devices — from production to disposal. Understanding this split helps us target the biggest opportunities for improvement.</p>
+          <div class="stat-block">
+            <h3>Energy Use &amp; Digital Devices</h3>
+            <div class="bar-row">
+              <div class="bar-label"><span>Manufacture &amp; Disposal</span><span>70%</span></div>
+              <div class="bar-track"><div class="bar-fill" data-width="70"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-label"><span>Use (powering devices, networks, data)</span><span>30%</span></div>
+              <div class="bar-track"><div class="bar-fill" data-width="30" style="background:linear-gradient(90deg,var(--sun),#e8c168)"></div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="margin-bottom:1rem;">
+            <h3>Where Energy Is Consumed</h3>
+            <ul>
+              <li>Production of computer equipment</li>
+              <li>Functioning of equipment</li>
+              <li>Online data storage in data centres</li>
+              <li>Recycling of equipment</li>
+              <li>Running global telecommunications networks</li>
+              <li>Storing vast amounts of data</li>
+            </ul>
+          </div>
+          <div class="card gold">
+            <span class="card-icon">🌍</span>
+            <h3>Did You Know?</h3>
+            <p>Data centres use around <strong>200 terawatt hours (TWh)</strong> of electricity each year — requiring massive cooling systems, redundant power supplies, and always-on server infrastructure.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== ENVIRONMENTAL ISSUES 2 ===== -->
+
+<section id="env2">
+  <div class="section-label">Environmental Issues 2</div>
+  <div class="section-title">Responsible Ownership &amp; Positive Impact</div>
+  <div class="card-grid">
+    <div class="card danger">
+      <span class="card-icon">🔄</span>
+      <h3>Short Replacement Cycle</h3>
+      <p style="margin-bottom:0.75rem;">The average user trades in a mobile phone roughly every three years. Manufacturers make it harder to keep devices longer by:</p>
+      <ul>
+        <li>Using embedded batteries that are difficult to replace</li>
+        <li>Gluing and soldering components to make repair difficult</li>
+        <li>Inflating the price of spare parts</li>
+        <li>Only providing software updates for a limited time</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="card-icon">🤝</span>
+      <h3>Responsible Ownership</h3>
+      <ul>
+        <li>Keep devices for longer</li>
+        <li>Consider buying a pre-owned device rather than a new one</li>
+        <li>Donate unwanted devices to a recycling company or charity</li>
+        <li>Use energy-efficiency measures to reduce power consumption</li>
+        <li>Reduce internet usage</li>
+      </ul>
+    </div>
+    <div class="card">
+      <span class="card-icon">🌱</span>
+      <h3>Positive Impact</h3>
+      <ul>
+        <li>Intelligent traffic control systems keep traffic moving and reduce fuel consumption</li>
+        <li>'Smart lighting' switches off lights when not needed</li>
+        <li>Environmental monitoring ensures regulations are followed and prevents poaching</li>
+        <li>Working from home via internet reduces traffic and greenhouse gas emissions</li>
+        <li>Data centres can be located where renewable energy is available</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="section-label">Energy Saving Tips</div>
+  <div class="section-title">Ways to Reduce Energy Consumption</div>
+  <ul class="checklist">
+    <li><span class="icon">🔅</span>Adjust energy settings such as screen brightness and 'sleep' mode</li>
+    <li><span class="icon">📡</span>Switch off Bluetooth, Wi-Fi and GPS when not in use</li>
+    <li><span class="icon">📱</span>Close dormant applications so they don't run in the background</li>
+    <li><span class="icon">🔌</span>Disconnect peripherals when not in use</li>
+    <li><span class="icon">⭐</span>When buying a new device, choose one with a high energy-efficiency rating</li>
+    <li><span class="icon">🌞</span>Locate energy-hungry data centres where renewable energy can be used</li>
+  </ul>
+</section>
+
+<!-- ===== PERSONAL DATA ===== -->
+
+<div class="section-stripe">
+  <div class="inner">
+    <section id="data" style="opacity:1;transform:none;padding:0;">
+      <div class="section-label" style="color:var(--sage);">Issues &amp; Impact</div>
+      <div class="section-title">Personal Data</div>
+      <p style="color:rgba(255,255,255,0.7);line-height:1.8;margin-bottom:2.5rem;font-size:0.95rem;max-width:700px;">Personal data is information that relates to a known individual or one whose identity can be deduced — including names, passport numbers, fingerprints, ethnicity, medical records, shopping history, and political opinions.</p>
+      <div class="two-col">
+        <div>
+          <div class="card" style="margin-bottom:1rem;">
+            <span class="card-icon">👣</span>
+            <h3>Your Digital Footprint</h3>
+            <p>A trail of personal data left behind each time you use the internet — websites you visit, emails sent, social media posts, location tracking via phone masts, and data shared with third parties including advertisers, health professionals, and law enforcement.</p>
+          </div>
+          <div class="callout" style="margin:0;">
+            <div class="callout-label">Ownership</div>
+            <h3>Who Owns the Data?</h3>
+            <p>When you post a photo on social media, you retain the IP, but the company has the right to do what it wants with the photo. Medical records belong to the NHS, not patients. Online retailers sell shoppers' purchase data, and Google sells people's search histories.</p>
+          </div>
+        </div>
+        <div>
+          <div class="card-grid" style="grid-template-columns:1fr;">
+            <div class="card">
+              <div class="badge">✅ Benefit</div>
+              <h3>Personalisation &amp; Convenience</h3>
+              <p>Offers can be tailored to individual preferences and location. Credit card numbers and addresses only need to be entered once.</p>
+            </div>
+            <div class="card danger">
+              <div class="badge red">⚠️ Risk</div>
+              <h3>Privacy, Security &amp; Discrimination</h3>
+              <ul>
+                <li>Not always obvious who is collecting and analysing data</li>
+                <li>Data breaches occur frequently — misuse can cause serious harm</li>
+                <li>Shared data analysis could result in discrimination against groups or individuals</li>
+                <li>Police analysis could wrongly associate innocent people with criminal behaviour</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== LEGISLATION ===== -->
+
+<section id="legislation">
+  <div class="section-label">Law &amp; Regulation</div>
+  <div class="section-title">Legislation Protecting Personal Data</div>
+
+  <h3 style="font-family:'Playfair Display',serif;color:var(--forest);font-size:1.4rem;margin-bottom:1rem;">Data Protection Act 2018 (DPA)</h3>
+  <p style="color:var(--light-text);margin-bottom:1.5rem;font-size:0.9rem;line-height:1.7;">The DPA defines a set of principles that organisations — including government, the NHS, social networks, and online retailers — must adhere to.</p>
+
+  <table class="styled-table" style="margin-bottom:3rem;">
+    <thead>
+      <tr><th>Principle</th><th>What Organisations Must Do</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Lawfulness, Fairness &amp; Transparency</td><td>Have a legitimate reason for processing data, tell people what it will be used for, and get their consent.</td></tr>
+      <tr><td>Purpose Limitation</td><td>Only use the data for the specific purpose for which it was collected.</td></tr>
+      <tr><td>Data Minimisation</td><td>Only collect as much data as is necessary for the specified purpose.</td></tr>
+      <tr><td>Accuracy</td><td>Ensure data is accurate and current. Update promptly when notified of an error.</td></tr>
+      <tr><td>Storage Limitation</td><td>Not keep data for longer than is necessary.</td></tr>
+      <tr><td>Security</td><td>Keep data secure and protect it against loss or damage.</td></tr>
+      <tr><td>Accountability</td><td>Demonstrate that their data protection measures are adequate.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-icon">👤</span>
+      <h3>Your Rights as a Data Subject</h3>
+      <ul>
+        <li>Be informed about collection and use of your data</li>
+        <li>Access your data</li>
+        <li>Have inaccurate data corrected</li>
+        <li>Have data erased</li>
+        <li>Object to how your data is processed</li>
+        <li>Withdraw consent at any time</li>
+        <li>Restrict the way your data is processed</li>
+        <li>Obtain and reuse data for your own purposes</li>
+        <li>Complain to the Information Commissioner</li>
+      </ul>
+    </div>
+    <div class="card danger">
+      <span class="card-icon">💻</span>
+      <h3>Computer Misuse Act 1990</h3>
+      <p style="margin-bottom:0.75rem;">Used to prosecute cybercriminals in the UK. Three offences:</p>
+      <ul>
+        <li><strong>Unauthorised access</strong> to computer material (e.g. logging into someone else's computer)</li>
+        <li><strong>Unauthorised access with intent to commit further offences</strong> (e.g. stealing credit card details)</li>
+        <li><strong>Unauthorised access with intent to impair</strong> the running of a computer or damage data (e.g. installing malware)</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <span class="card-icon">🍪</span>
+      <h3>Cookies &amp; Privacy</h3>
+      <p style="margin-bottom:0.75rem;">A cookie is a small text file downloaded onto a user's computer when they visit a website, enabling the site to recognise them and store preferences.</p>
+      <ul>
+        <li>Governed by the Privacy and Electronic Communications Regulations 2003</li>
+        <li>Websites using cookies must display a message telling users and get their consent</li>
+        <li>Users can opt out of having data about them collected</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div style="font-size:2rem;margin-bottom:1rem;">🌿</div>
+  <strong>Digital Technology &amp; the Environment</strong><br>
+  Covers Environmental Issues 1 &amp; 2 · Personal Data · Legislation<br>
+  <span style="opacity:0.5;font-size:0.8rem;margin-top:0.5rem;display:block;">GCSE Computer Science — Issues &amp; Impact</span>
+</footer>
+
+<script>
+  // Intersection Observer for scroll animations
+  const sections = document.querySelectorAll('section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Animate bars
+        entry.target.querySelectorAll('.bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+      }
+    });
+  }, { threshold: 0.1 });
+
+  sections.forEach(s => observer.observe(s));
+
+  // Animate bars on dark stripe section
+  const stripeObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('.section-stripe').forEach(s => stripeObserver.observe(s));
+</script>
+</body>
+</html>
